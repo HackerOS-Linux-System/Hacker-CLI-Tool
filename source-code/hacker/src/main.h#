@@ -5,11 +5,15 @@ mod pack
 mod env
 mod run_commands
 mod game
+mod ui
+
+use "bit -> colors"
 
 extern static [c] is
     fn system(cmd: string) -> int
     fn exit(code: int)
     fn getenv(name: string) -> string
+    fn isatty(fd: int) -> int
 end
 
 ;; ── Arg helpers ──────────────────────────────────────────────────────────────
@@ -66,9 +70,7 @@ end
 fn handle_doctor(lang: string, c: helpers::Colors) is
     let t: translations::Trans = translations::load(lang)
 
-    write(c.bold + c.magenta + "╔══════════════════════════════════════╗" + c.reset)
-    write("║   " + c.cyan + "HackerOS Doctor" + c.magenta + " — Diagnoza systemu    ║" + c.reset)
-    write(c.magenta + "╚══════════════════════════════════════╝" + c.reset)
+    ui::title("HackerOS Doctor · diagnoza systemu")
     write("")
     write(c.yellow + translations::get(t, "doctor_intro") + c.reset)
     write("")
@@ -145,9 +147,9 @@ end
 fn handle_switch(args: [string], argc: int, lang: string, c: helpers::Colors) is
     let t: translations::Trans = translations::load(lang)
     if argc == 0 is
-        write(c.bold + c.magenta + translations::get(t, "switch_subcommands") + c.reset)
-        write(" " + c.gray + "hacker-mode      " + c.reset + "- " + translations::get(t, "hacker_mode_desc"))
-        write(" " + c.gray + "steam-gamemode   " + c.reset + "- " + translations::get(t, "steam_gamemode_desc"))
+        ui::title(translations::get(t, "switch_subcommands"))
+        ui::row("hacker-mode", translations::get(t, "hacker_mode_desc"), 20)
+        ui::row("steam-gamemode", translations::get(t, "steam_gamemode_desc"), 20)
         return
     end
     match args[0] is
@@ -165,8 +167,8 @@ end
 fn handle_system(args: [string], argc: int, lang: string, c: helpers::Colors) is
     let t: translations::Trans = translations::load(lang)
     if argc == 0 is
-        write(c.bold + c.magenta + translations::get(t, "system_subcommands") + c.reset)
-        write(" " + c.gray + "logs" + c.reset + " - " + translations::get(t, "logs_desc"))
+        ui::title(translations::get(t, "system_subcommands"))
+        ui::row("logs", translations::get(t, "logs_desc"), 20)
         return
     end
     match args[0] is
@@ -199,9 +201,7 @@ end
 
 fn handle_languages(lang: string, c: helpers::Colors) is
     let t: translations::Trans = translations::load(lang)
-    write(c.bold + c.magenta + "╔══════════════════════════════════════════════╗" + c.reset)
-    write(c.bold + c.magenta + "║   HackerOS — Języki programowania ekosystemu  ║" + c.reset)
-    write(c.bold + c.magenta + "╚══════════════════════════════════════════════╝" + c.reset)
+    ui::title("HackerOS · języki programowania ekosystemu")
     write("")
 
     let langs: [[string]] = [
@@ -246,7 +246,7 @@ end
 
 fn show_hackeros_tools(lang: string, c: helpers::Colors) is
     let t: translations::Trans = translations::load(lang)
-    write(c.bold + c.magenta + translations::get(t, "tools_index") + c.reset)
+    ui::title(translations::get(t, "tools_index"))
     let tools: [[string]] = [
         ["bit",                 "tool_bit"],
         ["virus",               "tool_virus"],
@@ -308,7 +308,7 @@ fn handle_plugin(args: [string], argc: int, lang: string, c: helpers::Colors) is
                 write(c.gray + translations::get(t, "no_plugins_found") + c.reset)
                 return
             end
-            write(c.bold + c.magenta + translations::get(t, "plugins") + c.reset)
+            ui::title(translations::get(t, "plugins"))
             write("")
             let mut i: int = 0
             while i < n is
@@ -518,7 +518,7 @@ fn handle_plugin(args: [string], argc: int, lang: string, c: helpers::Colors) is
 end
 
 fn show_plugin_help(t: translations::Trans, c: helpers::Colors) is
-    write(c.bold + c.magenta + translations::get(t, "plugin_subcommands") + c.reset)
+    ui::title(translations::get(t, "plugin_subcommands"))
     let cmds: [[string]] = [
         ["list",               "list_desc"],
         ["enable  <nazwa>",    "enable_desc"],
@@ -533,8 +533,7 @@ fn show_plugin_help(t: translations::Trans, c: helpers::Colors) is
     let n: int = array_len(cmds)
     let mut i: int = 0
     while i < n is
-        write(" " + c.gray + string_pad_right(cmds[i][0], 22) + c.reset + "- " +
-              translations::get(t, cmds[i][1]))
+        ui::row(cmds[i][0], translations::get(t, cmds[i][1]), 22)
         i += 1
     end
 end
@@ -544,9 +543,9 @@ end
 fn handle_enable(args: [string], argc: int, lang: string, c: helpers::Colors) is
     let t: translations::Trans = translations::load(lang)
     if argc == 0 is
-        write(c.bold + c.magenta + translations::get(t, "enable_subcommands") + c.reset)
-        write(" " + c.gray + "motd         " + c.reset + "- " + translations::get(t, "motd_desc"))
-        write(" " + c.gray + "special-motd " + c.reset + "- " + translations::get(t, "special_motd_desc"))
+        ui::title(translations::get(t, "enable_subcommands"))
+        ui::row("motd", translations::get(t, "motd_desc"), 20)
+        ui::row("special-motd", translations::get(t, "special_motd_desc"), 20)
         return
     end
     match args[0] is
@@ -567,9 +566,9 @@ end
 fn handle_disable(args: [string], argc: int, lang: string, c: helpers::Colors) is
     let t: translations::Trans = translations::load(lang)
     if argc == 0 is
-        write(c.bold + c.magenta + translations::get(t, "disable_subcommands") + c.reset)
-        write(" " + c.gray + "motd         " + c.reset + "- " + translations::get(t, "motd_desc"))
-        write(" " + c.gray + "special-motd " + c.reset + "- " + translations::get(t, "special_motd_desc"))
+        ui::title(translations::get(t, "disable_subcommands"))
+        ui::row("motd", translations::get(t, "motd_desc"), 20)
+        ui::row("special-motd", translations::get(t, "special_motd_desc"), 20)
         return
     end
     match args[0] is
@@ -586,9 +585,9 @@ end
 fn handle_settings(args: [string], argc: int, lang: string, c: helpers::Colors) is
     let t: translations::Trans = translations::load(lang)
     if argc == 0 is
-        write(c.bold + c.magenta + translations::get(t, "settings_subcommands") + c.reset)
-        write(" " + c.gray + "look" + c.reset + " - " + translations::get(t, "look_desc"))
-        write(" " + c.gray + "lang <kod>" + c.reset + " - Ustaw język (pl/en/de/fr/es...)")
+        ui::title(translations::get(t, "settings_subcommands"))
+        ui::row("look", translations::get(t, "look_desc"), 20)
+        ui::row("lang <kod>", "Ustaw język (pl/en/de/fr/es...)", 20)
         return
     end
     match args[0] is
@@ -613,10 +612,10 @@ fn handle_settings_look(args: [string], argc: int, lang: string, c: helpers::Col
 
     if argc == 0 is
         ;; Show current look
-        write(c.bold + c.magenta + translations::get(t, "look_subcommands") + c.reset)
-        write(" " + c.gray + "status            " + c.reset + "- " + translations::get(t, "look_status_desc"))
-        write(" " + c.gray + "set-accent <hex>  " + c.reset + "- " + translations::get(t, "look_set_accent_desc"))
-        write(" " + c.gray + "reset             " + c.reset + "- " + translations::get(t, "look_reset_desc"))
+        ui::title(translations::get(t, "look_subcommands"))
+        ui::row("status", translations::get(t, "look_status_desc"), 20)
+        ui::row("set-accent <hex>", translations::get(t, "look_set_accent_desc"), 20)
+        ui::row("reset", translations::get(t, "look_reset_desc"), 20)
         return
     end
 
@@ -661,52 +660,48 @@ end
 
 ;; ── help ─────────────────────────────────────────────────────────────────────
 
+fn help_row(t: translations::Trans, cmd: string, key: string) is
+    ui::row(cmd, translations::get(t, key), 26)
+end
+
 fn show_main_help(lang: string, c: helpers::Colors) is
     let t: translations::Trans = translations::load(lang)
-    write("")
-    write(c.bold + c.magenta + "╔══════════════════════════════════════════════════╗" + c.reset)
-    write(c.bold + c.magenta + "║   hacker — HackerOS CLI Tool  v2.4.1  (H#)      ║" + c.reset)
-    write(c.bold + c.magenta + "╚══════════════════════════════════════════════════╝" + c.reset)
-    write("")
+    ui::banner("2.4.4")
 
-    let cmds: [[string]] = [
-        ["unpack   <co>",           "help_unpack"],
-        ["pack     <co>",           "help_pack"],
-        ["install  <paczka>",       "help_install"],
-        ["remove   <paczka>",       "help_remove"],
-        ["flatpak-install <id>",    "help_flatpak_install"],
-        ["flatpak-remove  <id>",    "help_flatpak_remove"],
-        ["run      <narzędzie>",    "help_run"],
-        ["system   <sub>",          "help_system"],
-        ["update   [--with-gui]",   "help_update"],
-        ["env      <sub>",          "help_env"],
-        ["switch   <sesja>",        "help_switch"],
-        ["plugin   <sub>",          "help_plugin"],
-        ["enable   <co>",           "help_enable"],
-        ["disable  <co>",           "help_disable"],
-        ["settings <sub>",          "help_settings"],
-        ["doctor",                  "help_doctor"],
-        ["network",                 "help_network"],
-        ["game",                    "help_game"],
-        ["languages",               "help_languages"],
-        ["index",                   "help_index"],
-        ["ascii",                   "help_ascii"],
-        ["shell",                   "help_shell"],
-        ["enter   <kontener>",      "help_enter"],
-        ["how-to-create-commands",  "help_how_to"],
-        ["issue",                   "help_issue"],
-        ["--version",               "help_version"],
-    ]
+    ui::section(translations::get(t, "sec_packages"))
+    help_row(t, "unpack <co>", "help_unpack")
+    help_row(t, "pack <co>", "help_pack")
+    help_row(t, "install <paczka>", "help_install")
+    help_row(t, "remove <paczka>", "help_remove")
+    help_row(t, "flatpak-install <id>", "help_flatpak_install")
+    help_row(t, "flatpak-remove <id>", "help_flatpak_remove")
 
-    let n: int = array_len(cmds)
-    let mut i: int = 0
-    while i < n is
-        write(" " + c.gray + string_pad_right(cmds[i][0], 28) + c.reset + "- " +
-              translations::get(t, cmds[i][1]))
-        i += 1
-    end
+    ui::section(translations::get(t, "sec_system"))
+    help_row(t, "run <narzędzie>", "help_run")
+    help_row(t, "system <sub>", "help_system")
+    help_row(t, "update [--with-gui]", "help_update")
+    help_row(t, "switch <sesja>", "help_switch")
+    help_row(t, "enable <co>", "help_enable")
+    help_row(t, "disable <co>", "help_disable")
+    help_row(t, "settings <sub>", "help_settings")
+    help_row(t, "doctor", "help_doctor")
+    help_row(t, "network", "help_network")
+    help_row(t, "enter <kontener>", "help_enter")
+
+    ui::section(translations::get(t, "sec_more"))
+    help_row(t, "env <sub>", "help_env")
+    help_row(t, "plugin <sub>", "help_plugin")
+    help_row(t, "game", "help_game")
+    help_row(t, "languages", "help_languages")
+    help_row(t, "index", "help_index")
+    help_row(t, "ascii", "help_ascii")
+    help_row(t, "shell", "help_shell")
+    help_row(t, "how-to-create-commands", "help_how_to")
+    help_row(t, "issue", "help_issue")
+    help_row(t, "--version", "help_version")
+
     write("")
-    write(c.gray + translations::get(t, "help_footer") + c.reset)
+    ui::hint(translations::get(t, "help_footer"))
     write("")
 end
 
@@ -714,17 +709,21 @@ end
 
 fn main() is
     ;; Load language and colors
+    ;; Bez terminala (potok, plik) nie wypisujemy kodów ANSI, chyba że FORCE_COLOR
+    if isatty(1) == 0 && getenv("FORCE_COLOR") == "" is
+        colors::disable()
+    end
     let mut c: helpers::Colors = helpers::default_colors()
 
     ;; Load look.json
     let look_file: string = helpers::get_config_path("look.json")
-    if helpers::path_exists(look_file) is
+    if colors::enabled() && helpers::path_exists(look_file) is
         c = helpers::load_look_from_file(look_file, c)
     end
 
     ;; Load CSS styles
     let css_path: string = "/usr/share/HackerOS/Config-Files/styles.css"
-    if helpers::path_exists(css_path) is
+    if colors::enabled() && helpers::path_exists(css_path) is
         c = helpers::load_styles(css_path, c)
     end
 
@@ -742,6 +741,8 @@ fn main() is
     let command: string = args[1]
     let rest:    [string] = args_from(args, argc, 2)
     let rest_c:  int      = array_len(rest)
+
+    env_set("HACKER_FAILED", "0")
 
     match command is
         "unpack"                => is unpack::handle_unpack(rest, rest_c, lang, c) end
@@ -807,7 +808,7 @@ fn main() is
                 helpers::print_error(c, translations::get(t, "usage_flatpak_remove"))
                 exit(1)
             end
-            helpers::safe_run("flatpak uninstall -y flathub " + rest[0], c)
+            helpers::safe_run("flatpak uninstall -y " + rest[0], c)
         end
         "enter" => is
             if rest_c == 0 is
@@ -915,4 +916,5 @@ fn main() is
             exit(1)
         end
     end
+    if getenv("HACKER_FAILED") == "1" is exit(1) end
 end
