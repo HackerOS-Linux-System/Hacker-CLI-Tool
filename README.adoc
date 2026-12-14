@@ -40,6 +40,10 @@ Poniżej znajduje się lista komend w formie tabeli:
 |`hacker unpack hackerscript` |Pobierz specialny język programownia HackerScript.
 |`hacker unpack hl-utils` |Pobierz dodatkowe narzedzia dla Hacker Lang.
 |`hacker unpack flox` |Pobierz narzędzie o nazwie flox (wieksze repozytorium pakietów - nix).
+|`hacker unpack bit-app` |Zainstaluj bit-app i skrót bit-io.desktop.
+|`hacker pack bit-app` |Usuń bit-app i skrót bit-io.desktop.
+|`hacker unpack Z#` |Zainstaluj Z# (Z-Sharp): z#, zsc, zzc, zsi, zst.
+|`hacker pack Z#` |Usuń Z# (Z-Sharp).
 |`hacker help` |Uruchom interaktywny TUI pomocy.
 |`hacker docs` |Uruchom TUI FAQ i dokumentacji.
 |`hacker install <pakiet>` |Instaluj za pomocą APT.
