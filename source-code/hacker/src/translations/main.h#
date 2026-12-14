@@ -62,5 +62,13 @@ pub fn load(lang: string) -> Trans is
         "ko" => ko::ko_translations()
         _    => pl::pl_translations()
     end
-    return make(raw)
+    ;; Brakujące klucze uzupełnia angielski (get() bierze pierwsze trafienie)
+    let mut all: [string] = raw
+    let fallback: [string] = en::en_translations()
+    let mut i: int = 0
+    while i < array_len(fallback) is
+        all = array_push(all, fallback[i])
+        i += 1
+    end
+    return make(all)
 end
