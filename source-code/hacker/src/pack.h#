@@ -1,5 +1,7 @@
 mod helpers
 mod translations
+mod ui
+mod zsharp
 
 pub fn handle_pack(args: [string], argc: int, lang: string, c: helpers::Colors) is
     let t: translations::Trans = translations::load(lang)
@@ -12,9 +14,9 @@ pub fn handle_pack(args: [string], argc: int, lang: string, c: helpers::Colors) 
     match sub is
         "add-ons" => is
             helpers::safe_run("sudo apt remove -y wine winetricks", c)
-            helpers::safe_run("flatpak uninstall -y flathub io.github.dvlv.boxbuddyrs", c)
-            helpers::safe_run("flatpak uninstall -y flathub it.mijorus.winezgui", c)
-            helpers::safe_run("flatpak uninstall -y flathub it.mijorus.gearlever", c)
+            helpers::safe_run("flatpak uninstall -y io.github.dvlv.boxbuddyrs", c)
+            helpers::safe_run("flatpak uninstall -y it.mijorus.winezgui", c)
+            helpers::safe_run("flatpak uninstall -y it.mijorus.gearlever", c)
         end
         "gs" => is
             let sa: [string] = ["gaming"]
@@ -23,7 +25,7 @@ pub fn handle_pack(args: [string], argc: int, lang: string, c: helpers::Colors) 
             handle_pack(sa2, 1, lang, c)
         end
         "devtools" => is
-            helpers::safe_run("flatpak uninstall -y flathub com.visualstudio.code", c)
+            helpers::safe_run("flatpak uninstall -y com.visualstudio.code", c)
             helpers::safe_run("sudo apt remove -y crystal shards", c)
             helpers::safe_run("sudo apt remove -y npm nodejs", c)
             helpers::safe_run("rustup self uninstall -y || true", c)
@@ -32,9 +34,9 @@ pub fn handle_pack(args: [string], argc: int, lang: string, c: helpers::Colors) 
             helpers::safe_run("sudo snap remove zig", c)
         end
         "emulators" => is
-            helpers::safe_run("flatpak uninstall -y flathub org.shadps4.shadPS4", c)
-            helpers::safe_run("flatpak uninstall -y flathub io.ryujinx.Ryujinx", c)
-            helpers::safe_run("flatpak uninstall -y flathub com.dosbox_x.DOSBox-X", c)
+            helpers::safe_run("flatpak uninstall -y org.shadps4.shadPS4", c)
+            helpers::safe_run("flatpak uninstall -y io.ryujinx.Ryujinx", c)
+            helpers::safe_run("flatpak uninstall -y com.dosbox_x.DOSBox-X", c)
             helpers::safe_run("sudo snap remove rpcs3-emu", c)
         end
         "cybersecurity" => is
@@ -44,12 +46,12 @@ pub fn handle_pack(args: [string], argc: int, lang: string, c: helpers::Colors) 
             helpers::safe_run("~/.hackeros/hacker/hacker-select --pack", c)
         end
         "gaming" => is
-            helpers::safe_run("flatpak uninstall -y flathub com.valvesoftware.Steam", c)
-            helpers::safe_run("flatpak uninstall -y flathub com.github.Matoking.protontricks", c)
-            helpers::safe_run("flatpak uninstall -y flathub net.lutris.Lutris", c)
-            helpers::safe_run("flatpak uninstall -y flathub com.heroicgameslauncher.hgl", c)
-            helpers::safe_run("flatpak uninstall -y flathub io.github.antimicrox.antimicrox", c)
-            helpers::safe_run("flatpak uninstall -y flathub net.davidotek.pupgui2", c)
+            helpers::safe_run("flatpak uninstall -y com.valvesoftware.Steam", c)
+            helpers::safe_run("flatpak uninstall -y com.github.Matoking.protontricks", c)
+            helpers::safe_run("flatpak uninstall -y net.lutris.Lutris", c)
+            helpers::safe_run("flatpak uninstall -y com.heroicgameslauncher.hgl", c)
+            helpers::safe_run("flatpak uninstall -y io.github.antimicrox.antimicrox", c)
+            helpers::safe_run("flatpak uninstall -y net.davidotek.pupgui2", c)
         end
         "hacker-mode" => is
             helpers::safe_run("git clone https://github.com/HackerOS-Linux-System/Hacker-Mode.git /tmp/Hacker-Mode || true", c)
@@ -57,11 +59,8 @@ pub fn handle_pack(args: [string], argc: int, lang: string, c: helpers::Colors) 
             helpers::safe_run("rm -rf /tmp/Hacker-Mode", c)
         end
         "gamescope-session-steam" => is
-            helpers::safe_run("flatpak uninstall -y flathub com.valvesoftware.Steam", c)
-            helpers::safe_run("flatpak uninstall -y flathub org.freedesktop.Platform.VulkanLayer.gamescope", c)
-            helpers::safe_run("git clone https://github.com/HackerOS-Linux-System/gamescope-session-steam.git /tmp/gamescope-session-steam || true", c)
-            helpers::safe_run("hl run /tmp/gamescope-session-steam/remove.hl", c)
-            helpers::safe_run("rm -rf /tmp/gamescope-session-steam", c)
+            helpers::safe_run("flatpak uninstall -y com.valvesoftware.Steam", c)
+            helpers::safe_run("flatpak uninstall -y org.freedesktop.Platform.VulkanLayer.gamescope", c)
         end
         "automatic-updates" => is
             helpers::safe_run("sudo systemctl disable --now hup.service || true", c)
@@ -89,9 +88,13 @@ pub fn handle_pack(args: [string], argc: int, lang: string, c: helpers::Colors) 
             helpers::safe_run("hl run /tmp/remove-containers.hl", c)
             write(c.green + translations::get(t, "pack_done") + c.reset)
         end
+        "Z#" | "z#" | "zsharp" | "z-sharp" => is zsharp::remove(lang) end
+        "bit-app" => is
+            helpers::safe_run("sudo rm -f /usr/bin/bit-app /usr/bin/bit-app.new /usr/share/applications/bit-io.desktop", c)
+        end
         "h#" | "hl-utils" => is
             write(c.yellow + translations::get(t, "pack_downloading") + " H# (H-Sharp)..." + c.reset)
-            helpers::safe_run("curl -fsSL https://raw.githubusercontent.com/HackerOS-Linux-System/H-Sharp/main/install-remove/HackerOS/remove.hl -o /tmp/hsharp-remove.hl", c)
+            helpers::safe_run("curl -fsSL https://raw.githubusercontent.com/HackerOS-Linux-System/H-Sharp/main/config/packaging/hackeros/remove.hl -o /tmp/hsharp-remove.hl", c)
             helpers::safe_run("hl run /tmp/hsharp-remove.hl", c)
         end
         "flox" => is
@@ -104,9 +107,7 @@ pub fn handle_pack(args: [string], argc: int, lang: string, c: helpers::Colors) 
             helpers::safe_run("sudo rm -f /usr/bin/isolator", c)
         end
         "hammer" => is
-            write(c.yellow + translations::get(t, "pack_downloading") + " hammer..." + c.reset)
-            helpers::safe_run("curl -fsSL https://raw.githubusercontent.com/HackerOS-Linux-System/hammer/main/remove.hl -o /tmp/remove-hammer.hl", c)
-            helpers::safe_run("hl run /tmp/remove-hammer.hl", c)
+            helpers::run_remote("https://raw.githubusercontent.com/HackerOS-Linux-System/hammer/main/scripts/remove.hl", c)
         end
         "blue-environment" => is
             write(c.yellow + translations::get(t, "pack_downloading") + " blue-environment..." + c.reset)
@@ -119,17 +120,16 @@ pub fn handle_pack(args: [string], argc: int, lang: string, c: helpers::Colors) 
             helpers::safe_run("hl run /tmp/remove-bit.hl", c)
         end
         "hackeros-games" | "hackeros-games-addons" => is
-            write(c.yellow + translations::get(t, "pack_downloading") + " hackeros-games..." + c.reset)
-            helpers::safe_run("curl -fsSL https://raw.githubusercontent.com/HackerOS-Linux-System/HackerOS-Games/main/addons-remove.hl -o /tmp/addons-remove.hl", c)
-            helpers::safe_run("hl run /tmp/addons-remove.hl", c)
+            helpers::run_remote("https://raw.githubusercontent.com/HackerOS-Linux-System/HackerOS-Games/main/addons-remove.hl", c)
         end
         "hexai" => is
             helpers::safe_run("sudo rm -f /usr/bin/hexai", c)
         end
         "hackerdeck" => is
-            helpers::safe_run("sudo rm -f /usr/bin/hackerdeck", c)
+            helpers::run_remote("https://raw.githubusercontent.com/HackerOS-Linux-System/HackerDeck/main/scripts/remove.hl", c)
         end
         _ => is
+            env_set("HACKER_FAILED", "1")
             helpers::print_error(c, translations::get(t, "pack_unknown") + " " + sub)
             show_pack_help(t, c)
         end
@@ -137,7 +137,7 @@ pub fn handle_pack(args: [string], argc: int, lang: string, c: helpers::Colors) 
 end
 
 fn show_pack_help(t: translations::Trans, c: helpers::Colors) is
-    write(c.bold + c.magenta + translations::get(t, "pack_title") + c.reset)
+    ui::title(translations::get(t, "pack_title"))
     let cmds: [[string]] = [
         ["add-ons",              translations::get(t, "pack_add_ons")],
         ["gs",                   translations::get(t, "pack_gs")],
@@ -154,6 +154,8 @@ fn show_pack_help(t: translations::Trans, c: helpers::Colors) is
         ["winboat",              translations::get(t, "pack_winboat")],
         ["nvidia-drivers",       translations::get(t, "pack_nvidia")],
         ["hackeros-containers",  translations::get(t, "pack_hackeros_containers")],
+        ["Z#", translations::get(t, "pack_zsharp")],
+        ["bit-app", translations::get(t, "pack_bitapp")],
         ["h#",                   translations::get(t, "pack_hsharp")],
         ["flox",                 translations::get(t, "pack_flox")],
         ["hackeros-builder",     translations::get(t, "pack_builder")],
@@ -168,7 +170,7 @@ fn show_pack_help(t: translations::Trans, c: helpers::Colors) is
     let n: int = array_len(cmds)
     let mut i: int = 0
     while i < n is
-        write(" " + c.gray + string_pad_right(cmds[i][0], 30) + c.reset + "- " + cmds[i][1])
+        ui::row(cmds[i][0], cmds[i][1], 26)
         i += 1
     end
 end
