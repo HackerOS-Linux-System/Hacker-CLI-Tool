@@ -1,0 +1,41 @@
+use "bit -> colors"
+
+;; Kolumna z nazwą komendy, dopełniona do `width` widocznych znaków (UTF-8).
+pub fn row(cmd: string, desc: string, width: int) is
+    write("    " + colors::paint(colors::util::pad_right(cmd, width), "turquoise") + " " + desc)
+end
+
+pub fn section(title: string) is
+    write("")
+    write("  " + colors::paint("▍", "mediumpurple") + " " + colors::bold(title))
+end
+
+;; Nagłówek podstrony: tytuł w gradiencie + linia.
+pub fn title(text: string) is
+    write("")
+    write("  " + colors::bold(colors::gradient::text(text, "mediumpurple", "turquoise")))
+    write("  " + colors::gradient::text(string_repeat("─", 52), "mediumpurple", "turquoise"))
+end
+
+pub fn banner(version: string) is
+    write("")
+    write("  " + colors::gradient::text("╻ ╻┏━┓┏━╸╻┏ ┏━╸┏━┓", "mediumpurple", "turquoise"))
+    write("  " + colors::gradient::text("┣━┫┣━┫┃  ┣┻┓┣╸ ┣┳┛", "mediumpurple", "turquoise") + "   " + colors::bold("HackerOS CLI Tool"))
+    write("  " + colors::gradient::text("╹ ╹╹ ╹┗━╸╹ ╹┗━╸╹┗╸", "mediumpurple", "turquoise") + "   " + colors::dim("v" + version + " · H#"))
+end
+
+pub fn step(msg: string) is
+    write("  " + colors::paint("➜", "turquoise") + " " + colors::bold(msg))
+end
+
+pub fn ok(msg: string) is
+    write("  " + colors::green("✔") + " " + msg)
+end
+
+pub fn fail(msg: string) is
+    write("  " + colors::red("✖") + " " + colors::red(msg))
+end
+
+pub fn hint(msg: string) is
+    write("  " + colors::dim(msg))
+end
