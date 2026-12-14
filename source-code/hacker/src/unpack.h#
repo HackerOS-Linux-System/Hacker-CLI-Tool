@@ -1,5 +1,7 @@
 mod helpers
 mod translations
+mod ui
+mod zsharp
 
 pub fn handle_unpack(args: [string], argc: int, lang: string, c: helpers::Colors) is
     let t: translations::Trans = translations::load(lang)
@@ -64,11 +66,8 @@ pub fn handle_unpack(args: [string], argc: int, lang: string, c: helpers::Colors
             helpers::safe_run("hl run /tmp/Hacker-Mode/unpack.hl", c)
         end
         "gamescope-session-steam" => is
-            helpers::safe_run("flatpak install -y --noninteractive flathub com.valvesoftware.Steam", c)
-            helpers::safe_run("flatpak install -y --noninteractive flathub org.freedesktop.Platform.VulkanLayer.gamescope", c)
-            helpers::safe_run("sudo apt install -y gamescope", c)
-            helpers::safe_run("git clone https://github.com/HackerOS-Linux-System/gamescope-session-steam.git /tmp/gamescope-session-steam || true", c)
-            helpers::safe_run("hl run /tmp/gamescope-session-steam/install.hl", c)
+            env_set("HACKER_FAILED", "1")
+            helpers::print_error(c, translations::get(t, "source_missing"))
         end
         "automatic-updates" => is
             helpers::safe_run("sudo cp /usr/share/HackerOS/Archived/Services/hup.service /etc/systemd/system/hup.service", c)
@@ -97,9 +96,17 @@ pub fn handle_unpack(args: [string], argc: int, lang: string, c: helpers::Colors
             helpers::safe_run("hl run /tmp/install-containers.hl", c)
             write(c.green + translations::get(t, "unpack_done") + c.reset)
         end
+        "Z#" | "z#" | "zsharp" | "z-sharp" => is zsharp::install(lang) end
+        "bit-app" => is
+            ;; -f: przy błędzie HTTP nic się nie zapisuje; .desktop tylko po udanej binarce
+            if helpers::safe_run("sudo curl -fsSL https://github.com/HackerOS-Linux-System/bit/releases/download/v0.5/bit-app -o /usr/bin/bit-app.new && sudo chmod 755 /usr/bin/bit-app.new && sudo mv -f /usr/bin/bit-app.new /usr/bin/bit-app", c) is
+                ;; upstream ma Exec=bit-io-desktop, a instalujemy binarkę bit-app
+                helpers::safe_run("mkdir -p ~/.cache/hackeros/hacker && curl -fsSL https://raw.githubusercontent.com/HackerOS-Linux-System/bit/main/app/desktop/bit-io.desktop -o ~/.cache/hackeros/hacker/bit-io.desktop && sed -i 's|^Exec=.*|Exec=/usr/bin/bit-app|' ~/.cache/hackeros/hacker/bit-io.desktop && sudo install -Dm644 ~/.cache/hackeros/hacker/bit-io.desktop /usr/share/applications/bit-io.desktop", c)
+            end
+        end
         "h#" | "hl-utils" => is
             write(c.yellow + translations::get(t, "unpack_downloading") + " H# (H-Sharp)..." + c.reset)
-            helpers::safe_run("curl -fsSL https://raw.githubusercontent.com/HackerOS-Linux-System/H-Sharp/main/install-remove/HackerOS/install.hl -o /tmp/hsharp-install.hl", c)
+            helpers::safe_run("curl -fsSL https://raw.githubusercontent.com/HackerOS-Linux-System/H-Sharp/main/config/packaging/hackeros/install.hl -o /tmp/hsharp-install.hl", c)
             helpers::safe_run("hl run /tmp/hsharp-install.hl", c)
         end
         "flox" => is
@@ -115,18 +122,16 @@ pub fn handle_unpack(args: [string], argc: int, lang: string, c: helpers::Colors
             helpers::safe_run("hl run /tmp/install-isolator.hl", c)
         end
         "hydra" => is
-            write(c.yellow + translations::get(t, "unpack_downloading") + " hydra-look-and-feel..." + c.reset)
-            helpers::safe_run("curl -fsSL https://raw.githubusercontent.com/HackerOS-Linux-System/HackerOS-Hydra/main/install.hl -o /tmp/install-hydra.hl", c)
-            helpers::safe_run("hl run /tmp/install-hydra.hl", c)
-            write(c.yellow + translations::get(t, "unpack_hydra_warning") + c.reset)
+            env_set("HACKER_FAILED", "1")
+            helpers::print_error(c, translations::get(t, "source_missing"))
         end
         "hammer" => is
-            helpers::safe_run("curl -fsSL https://raw.githubusercontent.com/HackerOS-Linux-System/Hammer/main/install.hl -o /tmp/install-hammer.hl", c)
-            helpers::safe_run("hl run /tmp/install-hammer.hl", c)
+            helpers::run_remote("https://raw.githubusercontent.com/HackerOS-Linux-System/hammer/main/scripts/install.hl", c)
+            helpers::safe_run("test -x /usr/bin/hammer", c)
         end
         "hackeros-games" => is
-            helpers::safe_run("curl -fsSL https://raw.githubusercontent.com/HackerOS-Linux-System/HackerOS-Games/main/install.hl -o /tmp/install-games.hl", c)
-            helpers::safe_run("hl run /tmp/install-games.hl", c)
+            helpers::run_remote("https://raw.githubusercontent.com/HackerOS-Linux-System/HackerOS-Games/main/addons.hl", c)
+            helpers::safe_run("test -s /usr/share/HackerOS/Scripts/HackerOS-Games/addons/parkour-runner.love", c)
         end
         "blue-environment" => is
             write(c.yellow + translations::get(t, "unpack_downloading") + " blue-environment..." + c.reset)
@@ -143,10 +148,11 @@ pub fn handle_unpack(args: [string], argc: int, lang: string, c: helpers::Colors
             helpers::safe_run("hl run /tmp/install-hexai.hl", c)
         end
         "hackerdeck" => is
-            helpers::safe_run("curl -fsSL https://raw.githubusercontent.com/HackerOS-Linux-System/HackerDeck/main/install.hl -o /tmp/install-hackerdeck.hl", c)
-            helpers::safe_run("hl run /tmp/install-hackerdeck.hl", c)
+            helpers::run_remote("https://raw.githubusercontent.com/HackerOS-Linux-System/HackerDeck/main/scripts/install.hl", c)
+            helpers::safe_run("test -x /usr/bin/hackerdeck", c)
         end
         _ => is
+            env_set("HACKER_FAILED", "1")
             helpers::print_error(c, translations::get(t, "unpack_unknown") + " " + sub)
             show_unpack_help(t, c)
         end
@@ -154,7 +160,7 @@ pub fn handle_unpack(args: [string], argc: int, lang: string, c: helpers::Colors
 end
 
 fn show_unpack_help(t: translations::Trans, c: helpers::Colors) is
-    write(c.bold + c.magenta + translations::get(t, "unpack_title") + c.reset)
+    ui::title(translations::get(t, "unpack_title"))
     let cmds: [[string]] = [
         ["add-ons",               translations::get(t, "unpack_add_ons")],
         ["gs",                    translations::get(t, "unpack_gs")],
@@ -172,6 +178,8 @@ fn show_unpack_help(t: translations::Trans, c: helpers::Colors) is
         ["winboat",               translations::get(t, "unpack_winboat")],
         ["nvidia-drivers",        translations::get(t, "unpack_nvidia")],
         ["hackeros-containers",   translations::get(t, "unpack_hackeros_containers")],
+        ["Z#", translations::get(t, "unpack_zsharp")],
+        ["bit-app", translations::get(t, "unpack_bitapp")],
         ["h#",                    translations::get(t, "unpack_hsharp")],
         ["flox",                  translations::get(t, "unpack_flox")],
         ["hackeros-builder",      translations::get(t, "unpack_builder")],
@@ -187,7 +195,7 @@ fn show_unpack_help(t: translations::Trans, c: helpers::Colors) is
     let n: int = array_len(cmds)
     let mut i: int = 0
     while i < n is
-        write(" " + c.gray + string_pad_right(cmds[i][0], 30) + c.reset + "- " + cmds[i][1])
+        ui::row(cmds[i][0], cmds[i][1], 26)
         i += 1
     end
 end
