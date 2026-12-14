@@ -1,3 +1,5 @@
+use "bit -> colors"
+
 extern static [c] is
     fn system(cmd: string) -> int
     fn getenv(name: string) -> string
@@ -21,6 +23,10 @@ pub struct Colors is
 end
 
 pub fn default_colors() -> Colors is
+    ;; NO_COLOR, TERM=dumb, przekierowanie: puste kody zamiast ANSI
+    if !colors::enabled() is
+        return Colors { red: "", yellow: "", green: "", magenta: "", gray: "", bold: "", reset: "", blue: "", cyan: "", white: "" }
+    end
     return Colors {
         red:     "\x1b[31m",
         yellow:  "\x1b[33m",
@@ -68,15 +74,15 @@ end
 ;; ── Wypisywanie ───────────────────────────────────────────────────────────────
 
 pub fn print_error(c: Colors, msg: string) is
-    write(c.red + "[ERROR] " + msg + c.reset)
+    write("  " + c.red + "✖ " + msg + c.reset)
 end
 
 pub fn print_warning(c: Colors, msg: string) is
-    write(c.yellow + "[WARN] " + msg + c.reset)
+    write("  " + c.yellow + "⚠ " + msg + c.reset)
 end
 
 pub fn print_info(c: Colors, msg: string) is
-    write(c.green + "[INFO] " + msg + c.reset)
+    write("  " + c.green + "ℹ " + msg + c.reset)
 end
 
 ;; ── safe_run ─────────────────────────────────────────────────────────────────
@@ -97,7 +103,8 @@ pub fn safe_run(cmd: string, c: Colors) -> bool is
     end
     let rc: int = system(cmd)
     if rc != 0 is
-        write(c.red + "[ERROR] Command failed (exit " + to_string(rc) + "): " + cmd + c.reset)
+        env_set("HACKER_FAILED", "1")
+        write("  " + c.red + "✖ Command failed (exit " + to_string(rc) + "): " + cmd + c.reset)
         return false
     end
     return true
@@ -106,6 +113,14 @@ end
 pub fn safe_run_silent(cmd: string) -> bool is
     let rc: int = system(cmd + " >/dev/null 2>&1")
     return rc == 0
+end
+
+;; Pobiera skrypt .hl do katalogu użytkownika i uruchamia go tylko po udanym pobraniu.
+pub fn run_remote(url: string, c: Colors) -> bool is
+    let home: string = getenv("HOME")
+    let dir: string = home + "/.cache/hackeros/hacker"
+    let file: string = dir + "/remote.hl"
+    return safe_run("mkdir -p '" + dir + "' && curl -fsSL '" + url + "' -o '" + file + "' && hl run '" + file + "'", c)
 end
 
 ;; ── Ścieżki ───────────────────────────────────────────────────────────────────
