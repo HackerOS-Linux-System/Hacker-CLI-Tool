@@ -23,3 +23,6 @@
 -> check
 --> run => find src -name '*.h#' -print0 | xargs -0 h# check
 --> description => Type-check every module
+
+[dependencies]
+-> colors => newest
