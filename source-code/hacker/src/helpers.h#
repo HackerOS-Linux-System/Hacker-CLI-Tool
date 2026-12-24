@@ -115,13 +115,6 @@ pub fn safe_run_silent(cmd: string) -> bool is
     return rc == 0
 end
 
-;; Pobiera skrypt .hl do katalogu użytkownika i uruchamia go tylko po udanym pobraniu.
-pub fn run_remote(url: string, c: Colors) -> bool is
-    let home: string = getenv("HOME")
-    let dir: string = home + "/.cache/hackeros/hacker"
-    let file: string = dir + "/remote.hl"
-    return safe_run("mkdir -p '" + dir + "' && curl -fsSL '" + url + "' -o '" + file + "' && hl run '" + file + "'", c)
-end
 
 ;; ── Ścieżki ───────────────────────────────────────────────────────────────────
 
