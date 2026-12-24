@@ -1,7 +1,7 @@
-mod helpers
-mod translations
 mod unpack
 mod pack
+mod helpers
+mod translations
 mod env
 mod run_commands
 mod game
@@ -118,7 +118,7 @@ end
 fn switch_session(session_file: string, mode_name: string, c: helpers::Colors) is
     if !helpers::path_exists(session_file) is
         helpers::print_error(c, "Plik " + session_file + " nie został znaleziony!")
-        helpers::print_warning(c, "Zainstaluj przez: hacker unpack " + mode_name)
+        helpers::print_warning(c, "Zainstaluj przez: hpm install " + (if mode_name == "steam-gamemode" then "gamescope-session-steam" else mode_name))
         exit(1)
     end
     let de: string = detect_de()
@@ -669,8 +669,8 @@ fn show_main_help(lang: string, c: helpers::Colors) is
     ui::banner("2.4.4")
 
     ui::section(translations::get(t, "sec_packages"))
-    help_row(t, "unpack <co>", "help_unpack")
-    help_row(t, "pack <co>", "help_pack")
+    help_row(t, "unpack <zestaw>", "help_unpack")
+    help_row(t, "pack <zestaw>", "help_pack")
     help_row(t, "install <paczka>", "help_install")
     help_row(t, "remove <paczka>", "help_remove")
     help_row(t, "flatpak-install <id>", "help_flatpak_install")
