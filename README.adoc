@@ -8,7 +8,7 @@ To narzędzie jest idealne dla użytkowników, którzy chcą szybkiego dostępu 
 image::https://img.shields.io/badge/Version-2.4.3-blue.svg[Wersja]
 image::https://img.shields.io/badge/License-GPL-3.0-green.svg[Licencja]
 == Funkcje
-- **Zarządzanie pakietami**: Instaluj/usuń pakiety za pomocą APT, Flatpak i niestandardowych komend unpack dla zestawów narzędzi.
+- **Zarządzanie pakietami**: Instaluj/usuń pakiety za pomocą APT, Flatpak ; zestawy narzędzi są pakietami hpm.
 - **Wsparcie dla gier**: Instaluj narzędzia takie jak Steam, Lutris, Heroic Games Launcher, Roblox, emulatory (PS4, Switch, DOSBox, PS3).
 - **Narzędzia cyberbezpieczeństwa**: Ustaw kontener Distrobox z BlackArch Linux, aby uzyskać dostęp do tysięcy narzędzi hakerskich.
 - **Narzędzia systemowe**: Wyświetlaj logi, aktualizuj system, tapety i sam HackerOS.
@@ -26,24 +26,6 @@ Poniżej znajduje się lista komend w formie tabeli:
 
 |`hacker install <pakiet>` |Nakładka dla apt do instalacji pakietów.
 |`hacker remove <pakiet>` |Nakładka dla apt do usuwania pakietów.
-|`hacker unpack add-ons` |Instaluj dodatki takie jak Wine, BoxBuddy itp.
-|`hacker unpack gs` |Instaluj gry + cyberbezpieczeństwo.
-|`hacker unpack devtools` |Instaluj edytor Atom.
-|`hacker unpack emulators` |Instaluj emulatory PS4, Switch, DOSBox, PS3.
-|`hacker unpack cybersecurity` |Ustaw kontener BlackArch.
-|`hacker unpack select` |Interaktywny TUI do wyboru pakietów.
-|`hacker unpack gaming` |Instaluj narzędzia do gier (z Roblox).
-|`hacker unpack noroblox` |Narzędzia do gier bez Roblox.
-|`hacker unpack hacker-mode` |Instaluj gamescope.
-|`hacker unpack gamescope-session-steam` |Pobierz specialna sesje gamescope ze steam.
-|`hacker unpack hackeros-builder` |Pobierz nakładke dla live build.
-|`hacker unpack hackerscript` |Pobierz specialny język programownia HackerScript.
-|`hacker unpack hl-utils` |Pobierz dodatkowe narzedzia dla Hacker Lang.
-|`hacker unpack flox` |Pobierz narzędzie o nazwie flox (wieksze repozytorium pakietów - nix).
-|`hacker unpack bit-app` |Zainstaluj bit-app i skrót bit-io.desktop.
-|`hacker pack bit-app` |Usuń bit-app i skrót bit-io.desktop.
-|`hacker unpack Z#` |Zainstaluj Z# (Z-Sharp): z#, zsc, zzc, zsi, zst.
-|`hacker pack Z#` |Usuń Z# (Z-Sharp).
 |`hacker help` |Uruchom interaktywny TUI pomocy.
 |`hacker docs` |Uruchom TUI FAQ i dokumentacji.
 |`hacker install <pakiet>` |Instaluj za pomocą APT.
@@ -68,7 +50,6 @@ Poniżej znajduje się lista komend w formie tabeli:
 |`hacker shell` |Wejdź do interaktywnego shella.
 |`hacker enter <kontener>` |Wejdź do kontenera Distrobox.
 |`hacker remove-container <kontener>` |Usuń kontener Distrobox.
-|`hacker unpack automatic-updates` |Uruchom automatyczne aktualizacje za pomocą hup.
 |===
 
 === Gra Hacker Adventure
@@ -77,7 +58,6 @@ Uruchom `hacker game`, aby zacząć. Wybierz poziomy od Łatwego do Mitycznego, 
 Uruchom `~/.hackeros/hacker/HackerOS-Updater` do aktualizacji systemu. Użyj `--with-gui` dla menu GUI w terminalu po aktualizacji.
 == Struktura projektu
 - `src/`: Źródło Crystal dla głównego CLI.
-  - `unpack_commands.cr`: Obsługuje komendy unpack i wszystkie subkomendy.
   - `run_commands.cr`: Obsługuje komendy dla komend run i jego subkomend.
   - `game.cr`: Logika gry przygodowej.
   - `helper.cr`: Wyświetlanie ASCII.
@@ -99,3 +79,7 @@ Ten projekt jest licencjonowany na licencji MIT - szczegóły w pliku LICENSE.
 
 === Tworzenie własnych komend
 Twórz pliki {nazwa komendy}.hacker w ~/.config/hackeros/hacker/ przyklad takiego pliku znajdziesz na: https://github.com/HackerOS-Linux-System/Hacker-CLI-Tool/blob/main/hacker/config-files/custom-commands/example.hacker
+
+== Zestawy narzędzi
+
+`hacker unpack <zestaw>` i `hacker pack <zestaw>` instalują i usuwają: `gaming`, `gaming-roblox`, `devtools`, `emulators`, `cybersecurity`, `gs`, `nvidia-drivers` (bez udziału hpm). Pozostałe narzędzia instaluje się przez hpm, np. `hpm install h-sharp`.
