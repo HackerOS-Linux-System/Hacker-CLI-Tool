@@ -10,11 +10,11 @@ end
 
 ;; hacker-select — wybór kategorii / aplikacji (przepisane z Go/bubbletea).
 ;;
-;;   hacker-select [--mode unpack|pack|cyber] [--pack|--unpack|--cyber] [--run]
+;;   hacker-select [--mode install|remove|cyber] [--install|--remove|--cyber] [--run]
 ;;
 ;; Po zatwierdzeniu (enter) tokeny trafiają na stdout (`category:<v>` / `app:<v>`,
 ;; w trybie cyber samo `<v>`), czytelna lista komend na stderr — tak jak w wersji Go.
-;; `--run` dodatkowo wykonuje zaznaczone komendy `hacker <tryb> <wartość>`.
+;; `--run` dodatkowo wykonuje zaznaczone komendy `hpm <tryb> <pakiet>`.
 ;;
 ;;   ↑/↓ ruch · space zaznacz · a wszystko · n nic · / filtr · enter zatwierdź · q wyjście
 
@@ -170,6 +170,17 @@ fn tokens(m: Model) -> [string] is
     return out
 end
 
+;; Siedem zestawów obsługuje sam hacker (unpack/pack), pozostałe pakiety — hpm.
+fn command_for(mode: string, value: string) -> string is
+    for n in ["gs", "devtools", "emulators", "cybersecurity", "gaming", "gaming-roblox", "nvidia-drivers"] is
+        if n == value is
+            if mode == "remove" is return "hacker pack " + value end
+            return "hacker unpack " + value
+        end
+    end
+    return "hpm " + mode + " " + value
+end
+
 fn commands(m: Model) -> [string] is
     let mut out: [string] = []
     let mut i: int = 0
@@ -178,7 +189,7 @@ fn commands(m: Model) -> [string] is
             if m.sl_mode == "cyber" is
                 out = array_push(out, "hacker cyber " + m.sl_values[i])
             elsif m.sl_types[i] == "category" || m.sl_types[i] == "app" is
-                out = array_push(out, "hacker " + m.sl_mode + " " + m.sl_values[i])
+                out = array_push(out, command_for(m.sl_mode, m.sl_values[i]))
             end
         end
         i += 1
@@ -302,17 +313,17 @@ fn flag_value(args: [string], i: int) -> string is
 end
 
 fn usage() is
-    write("Użycie: hacker-select [--mode unpack|pack|cyber] [--pack|--unpack|--cyber] [--run]")
+    write("Użycie: hacker-select [--mode install|remove|cyber] [--install|--remove|--cyber] [--run]")
 end
 
-;; Tryb z argumentów: --mode X, --mode=X, -mode X, -mode=X, --pack, --unpack, --cyber.
+;; Tryb z argumentów: --mode X, --mode=X, -mode X, -mode=X, --install, --remove, --cyber.
 fn parse_mode(args: [string]) -> string is
-    let mut mode: string = "unpack"
+    let mut mode: string = "install"
     let mut i: int = 1
     while i < array_len(args) is
         let a: string = args[i]
-        if a == "--pack" || a == "-pack" is mode = "pack" end
-        if a == "--unpack" || a == "-unpack" is mode = "unpack" end
+        if a == "--remove" || a == "-remove" is mode = "remove" end
+        if a == "--install" || a == "-install" is mode = "install" end
         if a == "--cyber" || a == "-cyber" is mode = "cyber" end
         if a == "--mode" || a == "-mode" is mode = flag_value(args, i) end
         if string_starts_with(a, "--mode=") is mode = string_slice(a, 7, string_len(a)) end
@@ -338,7 +349,7 @@ end
 fn build_cyber() -> Model is
     let out: string = shell("distrobox-enter -n blackarch -- bash -c \"pacman -Sg | grep '^blackarch-'\" 2>/dev/null")
     if string_trim(out) == "" is
-        write("Error fetching categories: kontener 'blackarch' niedostępny albo pusty (hacker unpack cybersecurity)")
+        write("Error fetching categories: kontener 'blackarch' niedostępny albo pusty (hpm install cybersecurity)")
         exit(1)
     end
     let mut types: [string] = ["category", "header"]
@@ -361,16 +372,16 @@ fn build_cyber() -> Model is
 end
 
 fn build(mode: string) -> Model is
-    if mode == "unpack" is
-        return make(mode, catalog::unpack_types(), catalog::unpack_titles(), catalog::unpack_descs(), catalog::unpack_values())
+    if mode == "install" is
+        return make(mode, catalog::install_types(), catalog::install_titles(), catalog::install_descs(), catalog::install_values())
     end
-    if mode == "pack" is
-        return make(mode, catalog::pack_types(), catalog::pack_titles(), catalog::pack_descs(), catalog::pack_values())
+    if mode == "remove" is
+        return make(mode, catalog::remove_types(), catalog::remove_titles(), catalog::remove_descs(), catalog::remove_values())
     end
     if mode == "cyber" is return build_cyber() end
-    write("Invalid mode. Use --mode unpack, --mode pack, or --mode cyber")
+    write("Invalid mode. Use --mode install, --mode remove, or --mode cyber")
     exit(1)
-    return make("unpack", [], [], [], [])
+    return make("install", [], [], [], [])
 end
 
 pub fn init() -> any is
